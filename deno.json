@@ -2,12 +2,8 @@
   "workspace": [
     "./examples",
     "./kz/internal",
-    "./kz/core",
-    "./kz/logging",
-    "./kz/pattern",
-    "./kz/util",
     "./kz/testing",
-    "./kz/warn"
+    "./kz/util"
   ],
   "importMap": "./import_map.json",
   "tasks": {
@@ -16,6 +12,49 @@
       "dependencies": [
         "x-cov:gen",
         "x-cov:view"
+      ]
+    },
+    "lint": {
+      "description": "Run all linters",
+      "dependencies": [
+        "x-lint:code",
+        "x-lint:exports",
+        "x-lint:copyright",
+        "x-lint:clean"
+      ]
+    },
+    "docs": {
+      "description": "Generate documentation for all packages",
+      "dependencies": [
+        "x-docs:internal",
+        "x-docs:testing",
+        "x-docs:utils",
+        "x-docs:x"
+      ]
+    },
+    "test": {
+      "description": "Run tests and coverage for all packages including docs",
+      "command": "deno test '**/*.test.ts' '**/*.spec.ts' --allow-all --doc --coverage=./artifacts/coverage --trace-leaks --clean"
+    },
+    "checks": {
+      "description": "Run all checks for all packages",
+      "dependencies": [
+        "lint",
+        "fmt",
+        "test",
+        "cov"
+      ]
+    },
+    "fmt": {
+      "description": "Run formatter for all packages",
+      "command": "deno fmt && deno fmt --check"
+    },
+    "pre-commit": {
+      "description": "Run pre-commit checks.",
+      "dependencies": [
+        "checks",
+        "docs",
+        "x-publish-test"
       ]
     },
     "x-cov:gen": {
@@ -29,15 +68,6 @@
     "x-cov:analyze": {
       "description": "DEPENDENCY! Analyze code coverage",
       "command": "deno coverage --exclude=\"(test|spec)\\.(js|mjs|ts|jsx|tsx)$\" artifacts/coverage/"
-    },
-    "lint": {
-      "description": "Run all linters",
-      "dependencies": [
-        "x-lint:code",
-        "x-lint:exports",
-        "x-lint:copyright",
-        "x-lint:clean"
-      ]
     },
     "x-lint:code": {
       "description": "DEPENDENCY! Lint code",
@@ -55,75 +85,21 @@
       "description": "DEPENDENCY! Clean linting artifacts",
       "command": "deno run --allow-read --allow-write ./.build/clean_files.ts"
     },
-    "docs": {
-      "description": "Generate documentation for all packages",
-      "dependencies": [
-        "x-docs:internal",
-        "x-docs:testing",
-        "x-docs:utils",
-        "x-docs:x"
-      ]
-    },
     "x-docs:internal": {
       "description": "DEPENDENCY! Generate documentation for internal package",
-      "command": "deno doc --html --lint --output=artifacts/docs/internal --name='@kz/internal' ./internal/*/mod.ts"
+      "command": "deno doc --html --lint --output=artifacts/docs/internal --name='@kz/internal' ./kz/internal/*/mod.ts"
     },
     "x-docs:testing": {
       "description": "DEPENDENCY! Generate documentation for testing package",
-      "command": "deno doc --html --lint --output=artifacts/docs/testing --name='@kz/testing' ./testing/*/mod.ts"
+      "command": "deno doc --html --lint --output=artifacts/docs/testing --name='@kz/testing' ./kz/testing/*/mod.ts"
     },
     "x-docs:utils": {
       "description": "DEPENDENCY! Generate documentation for utils package",
-      "command": "deno doc --html --lint --output=artifacts/docs/utils --name='@kz/utils' ./utils/*/mod.ts"
+      "command": "deno doc --html --lint --output=artifacts/docs/utils --name='@kz/utils' ./kz/utils/*/mod.ts"
     },
     "x-docs:x": {
       "description": "DEPENDENCY! Build docs index",
       "command": "deno run --allow-read --allow-write ./.build/build_docs_index.ts"
-    },
-    "test": {
-      "description": "Run tests and coverage for all packages including docs",
-      "command": "deno test '**/*.test.ts' '**/*.spec.ts' --allow-all --doc --coverage=coverage --trace-leaks --clean"
-    },
-    "checks": {
-      "description": "Run all checks for all packages",
-      "dependencies": [
-        "lint",
-        "fmt",
-        "test",
-        "cov"
-      ]
-    },
-    "fmt": {
-      "description": "Run formatter for all packages",
-      "command": "deno fmt && deno fmt --check"
-    },
-    "y-pre-commit": {
-      "description": "FUTURE! Will replace the pre-commit once code features are in place. Run pre-commit checks",
-      "dependencies": [
-        "checks",
-        "docs",
-        "x-publish-test"
-      ]
-    },
-    "pre-commit": {
-      "description": "TEMP! Will be replaced once code features are in place. Run pre-commit checks.",
-      "dependencies": [
-        "z-checks",
-        "docs",
-        "x-publish-test"
-      ]
-    },
-    "z-test": {
-      "description": "TEMP! Will be removed once code features are in place. Run tests for all packages including docs without coverage.",
-      "command": "deno test --allow-all --doc --trace-leaks --clean"
-    },
-    "z-checks": {
-      "description": "TEMP! Will be removed once code features are in place. Run all checks for all packages without coverage.",
-      "dependencies": [
-        "lint",
-        "fmt",
-        "test"
-      ]
     },
     "x-publish-test": {
       "description": "DEPENDENCY! Run publish test.",
@@ -170,9 +146,7 @@
   },
   "exclude": [
     ".git",
-    "cov",
-    "coverage",
-    "docs"
+    "artifacts"
   ],
   "publish": {
     "include": [
